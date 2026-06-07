@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2D Hubb - Standalone Retro Arcade Cabinet (All)</title>
+  <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  <style>
+    body {
+      background-color: #030712;
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden relative p-4 max-w-7xl mx-auto">
+  
+  <div class="absolute inset-0 bg-slate-950/40 pointer-events-none select-none z-0" style="background-image: radial-gradient(rgba(99,102,241,0.06) 1px, transparent 0); background-size: 24px 24px;"></div>
+
+  <header class="w-full flex flex-col sm:flex-row items-center justify-between border-b border-indigo-950/60 pb-3 mb-4 z-10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center border border-indigo-400 shadow-[0_0_15px_rgba(99,102,241,0.3)]">
+        <span class="text-xl">🎮</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h1 class="text-xl font-black uppercase tracking-tight text-white">2D HUBB OFFLINE</h1>
+        </div>
+        <p class="text-[9px] font-mono font-bold text-indigo-400 uppercase tracking-widest mt-0.5">Standalone Portable Arcade Cabinet</p>
+      </div>
+    </div>
+    
+    <div class="flex items-center gap-3 mt-3 sm:mt-0 bg-slate-900/60 border border-slate-800/80 px-3.5 py-1.5 rounded-full text-[10px] font-mono text-indigo-300">
+      <span class="font-bold">⭐ PACKAGED SUITE:</span>
+      <span class="bg-indigo-950 px-2 py-0.5 rounded text-white border border-indigo-900/50">All (100 Games)</span>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full flex flex-col lg:flex-row gap-6 relative z-10">
+    
+    <!-- LEFT COLUMN: ARCHIVE GAME DIRECTORY -->
+    <section class="w-full lg:w-80 shrink-0 flex flex-col bg-slate-950/50 border border-slate-900 rounded-2xl p-4 overflow-hidden h-[540px] shadow-2xl">
+      <h2 class="text-xs font-black uppercase text-indigo-400 tracking-widest mb-3 flex items-center justify-between font-mono">
+        <span>📂 Games Index</span>
+        <span class="text-[9px] bg-slate-900 text-slate-500 border border-slate-800 px-2 py-0.5 rounded-full" id="gameCountText">100 Loaded</span>
+      </h2>
+
+      <!-- Compact search filter bar inside bundle -->
+      <div class="relative mb-3.5">
+        <input 
+          type="text" 
+          placeholder="Search games in this bundle..." 
+          id="cabinetSearch"
+          class="w-full bg-slate-950/80 border border-slate-850 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 font-mono outline-none focus:border-indigo-500 transition-all shadow-inner"
+        />
+      </div>
+
+      <!-- Scrollable game stack list launcher cards -->
+      <div class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-1.5 select-none" id="gamesStackContainer">
+        <!-- Dyn list loaded via javascript -->
+      </div>
+    </section>
+
+    <!-- RIGHT MAIN: PLAY VIEWPORT PLATFORM FRAME -->
+    <section class="flex-1 flex flex-col bg-slate-900/20 border border-slate-900 rounded-3xl p-5 md:p-6 shadow-2xl overflow-hidden min-h-[500px]">
+      
+      <!-- Selected Game Banner HUD header details -->
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-800/80 pb-4 mb-4 select-none">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono font-black text-indigo-400 bg-indigo-950/80 border border-indigo-900/60 px-2 py-0.5 rounded uppercase" id="sideGameCategory">Category</span>
+            <span class="text-xs font-bold text-slate-500" id="audioChimeIndicator">🔊 Synth Sound Enabled</span>
+          </div>
+          <h2 class="text-xl font-black text-white uppercase tracking-wide mt-1.5" id="sideGameTitle">Select a game below</h2>
+          <p class="text-[11px] text-slate-400 font-mono mt-0.5" id="sideGameDesc">Choose any title from the list on the left column sidebar to boot the offline simulator cabinet.</p>
+        </div>
+
+        <div class="bg-indigo-950/20 border border-indigo-900/40 rounded-2xl px-5 py-2.5 flex items-center gap-4 shrink-0 shadow-inner">
+          <div class="text-right">
+            <span class="text-[9px] uppercase font-mono tracking-widest text-indigo-400 font-bold block">Current Score</span>
+            <span class="text-2xl font-black text-emerald-400 tracking-tight font-mono leading-none" id="scoreVal">0000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Screen canvas and overlay grids -->
+      <div class="flex-1 flex items-center justify-center relative p-1">
+        <div id="renderPlat" class="w-full max-w-[380px] aspect-square bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl flex items-center justify-center overflow-hidden relative">
+          <div class="text-center p-6 text-slate-500 font-mono text-xs select-none">
+            ⚡ CABINET READY<br>BOOT AN INDEX COMPONENT TO ENGAGE EMULATION SCREEN
+          </div>
+        </div>
+
+        <!-- Over Screen popup overlay element in cabinet wrapper -->
+        <div id="overScreen" class="absolute inset-0 bg-slate-950/95 flex flex-col justify-center items-center text-center p-6 select-none z-30" style="display: none;">
+          <div class="w-14 h-14 bg-red-500/20 rounded-full border border-red-500/30 flex items-center justify-center text-red-400 text-2xl mb-4">
+            💀
+          </div>
+          <h3 class="text-xl font-black text-slate-250 uppercase tracking-wider">Session Terminated</h3>
+          <p class="text-xs text-slate-400 mt-1">Final rating score reached: <span id="finalScoreVal" class="text-white font-black">0</span></p>
+          <button id="startBtn" class="mt-6 px-6 py-2 bg-indigo-650 hover:bg-indigo-500 hover:scale-105 active:scale-95 text-white text-xs font-bold font-mono tracking-widest uppercase border border-indigo-500/30 rounded-xl transition-all shadow-md cursor-pointer">
+            BOOT ROM FILE
+          </button>
+        </div>
+      </div>
+
+      <div id="instructionsPanel" class="w-full bg-slate-950/70 border border-slate-900 px-4 py-3 rounded-2xl mt-4 select-none">
+        <span class="text-[9px] uppercase font-mono tracking-widest text-slate-500 font-extrabold block">🕹️ Controller Key bindings</span>
+        <p class="text-xs text-slate-300 mt-0.5 leading-relaxed" id="sideGameInstructions">Select a game above to inspect matching keys.</p>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="w-full text-center mt-6 py-4 border-t border-indigo-950/30 text-[9px] text-slate-600 leading-normal z-10 font-mono">
+    ⚡ 2D Hubb Unified Package Emulation Core. Save & launch Offline direct from smartphone or desktop hard drives anywhere.<br>
+    © 2026 2D Hubb Offline Gaming Network. All rights reserved. Registered under standard corporate local-storage persistent mandates.
+  </footer>
+
+  <script>
+    (function() {
+      
+let audioCtx = null;
+function playSynthBeep(freq, duration, type = 'sine', volume = 0.05) {
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function chimeLaunch() {
+  playSynthBeep(523.25, 0.15, 'triangle', 0.05);
+  setTimeout(() => playSynthBeep(659.25, 0.25, 'triangle', 0.05), 80);
+}
+function chimeDeath() {
+  playSynthBeep(329.63, 0.15, 'sawtooth', 0.05);
+  setTimeout(() => playSynthBeep(261.63, 0.25, 'sawtooth', 0.05), 110);
+  setTimeout(() => playSynthBeep(196.00, 0.35, 'sawtooth', 0.05), 250);
+}
+function chimeScore() {
+  playSynthBeep(987.77, 0.08, 'sine', 0.04);
+}
+
+
+      const GAMES_DATA = [{"id":"snake","name":"Snake","category":"Retro Arcade","description":"The legendary retro grid-grower. Navigate, devour red apples, and avoid slamming into walls or your own tail.","instructions":"Use the Arrow Keys, WASD, or on-screen controls to navigate. Devour red circles to grow. Don't crash!","engine":"snake"},{"id":"pong","name":"Pong","category":"Retro Arcade","description":"The ancient granddaddy of table tennis. Bounce the pixel-ball past the smart CPU paddle to secure victory.","instructions":"Move your paddle using the Arrow Keys, WASD, mouse, or touch drag. Bounce the ball to scoring range.","engine":"pong"},{"id":"space_invaders","name":"Space Invaders","category":"Retro Arcade","description":"Defend your planet from systematic descending grids of colorful extraterrestrials.","instructions":"Move Left and Right to dodge. Press Spacebar or Tap Shoot to unleash defensive laser bolts.","engine":"arcade_sim"},{"id":"tetris","name":"Tetris","category":"Retro Arcade","description":"Align and assemble falling polyomino blocks into complete solid rows to sweep them off the board.","instructions":"Move left/right, rotate blocks, and hard drop to fit incoming shapes perfectly.","engine":"arcade_sim"},{"id":"pacman","name":"Pac-Man","category":"Retro Arcade","description":"Traverse the classic neon brick tunnels, gobbling golden pellets while steering clear of blinking ghosts.","instructions":"Guide the yellow explorer. Eat large energizer spheres to briefly turn the chase on ghosts.","engine":"arcade_sim"},{"id":"brickbreaker","name":"Brick Breaker","category":"Retro Arcade","description":"Smash and clear colorful block layers with your bouncing power ball and responsive moving paddle.","instructions":"Control paddle with mouse/keys. Keep the ball bouncing. Destroy all primary blocks to claim victory.","engine":"brickbreaker"},{"id":"asteroids","name":"Asteroids","category":"Retro Arcade","description":"Pilot a nimble vector spaceship in a chaotic zero-gravity asteroid dust field.","instructions":"Rotate and activate thrusters. Shoot giant space rocks into smaller, faster spinning fragments.","engine":"arcade_sim"},{"id":"frogger","name":"Frogger","category":"Retro Arcade","description":"Guide an adventurous frog across heavy-speed highway traffic lanes and raging crocodile rivers.","instructions":"Jump up/down/left/right in tempo. Land safely on moving logs, avoiding water and speeding trucks.","engine":"arcade_sim"},{"id":"galaga","name":"Galaga","category":"Retro Arcade","description":"Confront swarms of intergalactic insects which fly down in beautiful complex curved formations.","instructions":"Dodge descending dive-bombers. Fire lasers to split or destroy alpha targets.","engine":"arcade_sim"},{"id":"donkey_kong","name":"Donkey Kong","category":"Retro Arcade","description":"Ascend construction rafters, avoiding rolling wood casks thrown down by a giant ape.","instructions":"Climb ladders and jump over rolling barrels at perfect intervals to reach the top level.","engine":"arcade_sim"},{"id":"minesweeper","name":"Mine Sweeper","category":"Brain Puzzles","description":"Tactical grid deduction. Reveal zero-mine safe squares and safely flag hidden high-explosives.","instructions":"Left-click to reveal; Right-click / Hold flag to mark mines. Numeric clues show adjacent mine counts.","engine":"minesweeper"},{"id":"sudoku","name":"Sudoku Quest","category":"Brain Puzzles","description":"The famous Japanese grid match. Populate empty cells to contain digits from 1 to 9 uniquely.","instructions":"Fill empty slots so every horizontal row, vertical column, and 3x3 block contains numbers 1-9.","engine":"arcade_sim"},{"id":"wordle","name":"Wordle","category":"Brain Puzzles","description":"Guess the secret five-letter mystery word in under six tries. Color tiles guide your progress.","instructions":"Type guesses. GREEN = Correct letter & spot. YELLOW = Correct letter but wrong spot. GRAY = Wrong letter.","engine":"wordle"},{"id":"game2048","name":"2048","category":"Brain Puzzles","description":"Slide and combine matching tile numbers on a grid to multiply and assemble the final 2048 cube.","instructions":"Swipe, WASD, or use Arrow keys to push tiles. Matching numbers merge into their sum total cell.","engine":"game2048"},{"id":"tictactoe","name":"Tic-Tac-Toe","category":"Brain Puzzles","description":"Align three classic symbols (X or O) in a straight row, column, or diagonal line to win.","instructions":"Tap empty cells to place your symbol. Win by beating the CPU in a sequence of three matches.","engine":"tictactoe"},{"id":"memory","name":"Memory Match","category":"Brain Puzzles","description":"Test your photographic memory. Flip cards over and find matching pairs in minimal attempts.","instructions":"Click a card, then find its matching twin. Match all items to win and log your new high score.","engine":"memory"},{"id":"hangman","name":"Hangman Champion","category":"Brain Puzzles","description":"Uncover the secret word one letter at a time before the stick-figure drawing completes.","instructions":"Choose letters carefully. Every wrong guess draws an extra part of the classic scaffold.","engine":"arcade_sim"},{"id":"simonsays","name":"Simon Says Beat","category":"Brain Puzzles","description":"Rhythmic sequence repeater. Watch, hear, and recreate ever-growing glowing pattern keys.","instructions":"Observe a flashing sequence of colored pads. Press the pads in the identical sequence order.","engine":"arcade_sim"},{"id":"sliding_puzzle","name":"15-Sliding Puzzle","category":"Brain Puzzles","description":"Shift square tile segments around a grid to reorganize them into a perfect 1-15 numerical canvas.","instructions":"Click tiles adjacent to the empty slot to shift them. Arrange numerically from top-left.","engine":"arcade_sim"},{"id":"mastermind","name":"Mastermind Code","category":"Brain Puzzles","description":"Crack the secret multi-colored peg code combination using logical deduction clues.","instructions":"Place color guess pegs. Receive feedback: black peg is correct color & spot, white is wrong spot.","engine":"arcade_sim"},{"id":"flappy","name":"Flappy Pixels","category":"Action & Survival","description":"The infamous flapping trial. Flap wings and navigate safely through endless narrow green columns.","instructions":"Press Space, Up, Left-click or Tap to flap. Maintain altitude and dodge pipings.","engine":"arcade_sim"},{"id":"jetpack","name":"Jetpack Runner","category":"Action & Survival","description":"Dodge fast zapping electric barriers and homing missiles using a high-velocity jetpack.","instructions":"Hold action button to fire thrusters upward; release to descend smoothly. Snatch coins.","engine":"arcade_sim"},{"id":"doodle_jump","name":"Doodle Jumper","category":"Action & Survival","description":"Bounce straight up a vertical chain of ephemeral clouds and springboards while fighting gravity.","instructions":"Tilt ship or use Left/Right ARROWS to align over bouncy ledges. Shoot incoming monsters.","engine":"arcade_sim"},{"id":"crossy_road","name":"Crossy Road 2D","category":"Action & Survival","description":"Hop endlessly across heavily active railroads, rapid freeways, and floating river logs.","instructions":"Press Up/Down/Left/Right to jump. Avoid being run over by vehicles or falling in water.","engine":"arcade_sim"},{"id":"tower_bloxx","name":"Tower Bloxx 3D","category":"Action & Survival","description":"Construct a massive high-rise by timing the drop of swinging home blocks from a crane.","instructions":"Tap screen to release blocks. Keep the tower stable as it swings wildly in the sky wind.","engine":"arcade_sim"},{"id":"fruit_ninja","name":"Fruit Ninja Strike","category":"Action & Survival","description":"Slice flying watermelons, strawberries, and pineapples while steering clear of black bombs.","instructions":"Swipe cursor or finger across launching fruits to slice. Avoid hitting explosive spheres!","engine":"arcade_sim"},{"id":"whackamole","name":"Whack-A-Mole","category":"Action & Survival","description":"Fast tapping reaction test. Hammer mischievous dirt moles populating the grass fields.","instructions":"Click or Tap moles rapidly before they retract. Do not hit dangerous warning moles!","engine":"whackamole"},{"id":"helix_jump","name":"Helix Drop","category":"Action & Survival","description":"Guide a bouncing color ball down a rotating architectural helix tower of dangerous traps.","instructions":"Use Left/Right to rotate the helix frame. Let the ball drop through designated openings.","engine":"arcade_sim"},{"id":"duck_hunt","name":"Duck Shot Retro","category":"Action & Survival","description":"A retro target shooter replica. Hit flying wild ducks aiming to clear the grass.","instructions":"Hover and click targets as they soar. Replenish ammo before ducks exit the layout.","engine":"arcade_sim"},{"id":"monster_surv","name":"Vampire Slayer 2D","category":"Action & Survival","description":"Defend yourself from swarms of nocturnal bats and skeletons in a dark field.","instructions":"Move using Arrow/WASD keys. Collect shards to unlock specialized auto-weapons.","engine":"arcade_sim"},{"id":"hexagon_conquest","name":"Hex Conquest","category":"Board & Strategy","description":"Flip surrounding hexagonal blocks to color the field with your territory in a smart turn logic.","instructions":"Click neighbor tiles to claims territory. Outnumber the CPU tiles by game's end.","engine":"arcade_sim"},{"id":"checkers","name":"Classic Checkers","category":"Board & Strategy","description":"Hop over and confiscate rival circular checkers in a checkers wood board grid.","instructions":"Select pieces and move diagonally. Double jump over enemies when pathways align.","engine":"arcade_sim"},{"id":"chess_mini","name":"Chess Mini","category":"Board & Strategy","description":"Unleash tactical pawns, knights, and bishops to corner the enemy AI king in checkmate.","instructions":"Click on a chess piece to view permitted trajectories. Standard rules over customized mini boards.","engine":"arcade_sim"},{"id":"connect_four","name":"Connect Four","category":"Board & Strategy","description":"Drop yellow and red circular tokens into a vertical rack, aligning four first to win.","instructions":"Select columns to drop color tokens. Align four vertically, horizontally, or diagonally.","engine":"arcade_sim"},{"id":"battleship","name":"Battleship Admiral","category":"Board & Strategy","description":"Command coordinate strikes on an unseen high-seas map to locate and destroy adversary fleets.","instructions":"Guess coordinate markers. Receive indicator hits or misses. Sink all hidden navy crafts.","engine":"arcade_sim"},{"id":"tower_defense","name":"Tower Defense Lite","category":"Board & Strategy","description":"Erect specialized defensive arrow, fire, and laser towers to hold back pathways of enemies.","instructions":"Buy defenders and place alongside dirt roads. Upgrade firepower as resources increase.","engine":"arcade_sim"},{"id":"gomoku","name":"Gomoku 5-in-a-Row","category":"Board & Strategy","description":"Ancient stone placement challenge. Align exactly five grid stones to declare victory.","instructions":"Take turns dropping black/white stones on intersection lines. Block CPU from aligning 5.","engine":"arcade_sim"},{"id":"reversi","name":"Reversi (Othello)","category":"Board & Strategy","description":"Flank your rival's tiles between yours to dynamically flip them to your colors.","instructions":"Place pieces to trap adversary discs. Most colored discs at the end claims victory.","engine":"arcade_sim"},{"id":"mancala","name":"Mancala Oasis","category":"Board & Strategy","description":"Sow small pebbles across cup bowls, collecting the highest tally in your bank.","instructions":"Select side pit cups to distribute content pebbles in counter-clockwise fashion.","engine":"arcade_sim"},{"id":"nim_game","name":"The Nim Game","category":"Board & Strategy","description":"An ancient strategic math game. Take coins or sticks and force the CPU to pick the last piece.","instructions":"Take any number of coins from a single pile. The player who takes the last coin loses!","engine":"arcade_sim"},{"id":"solitaire","name":"Klondike Solitaire","category":"Card & Casual","description":"Arrange cards sequentially from Ace to King into designated suit foundation cells.","instructions":"Move card blocks descending by alternating color hues under column stacks.","engine":"arcade_sim"},{"id":"blackjack","name":"Blackjack 21","category":"Card & Casual","description":"Get your hand total as close to 21 as possible without exceeding limit.","instructions":"Select Hit to grab cards, Stand to lock. Do not get busted by going over 21!","engine":"arcade_sim"},{"id":"memory_flip","name":"Memory Card Flip","category":"Card & Casual","description":"Flip standard deck cards to spot twins under highly limited countdown limits.","instructions":"Complete the grid match before time bounds drop. Fast resets available.","engine":"memory"},{"id":"freecell","name":"FreeCell Solitaire","category":"Card & Casual","description":"Use four spare open slots to hold and arrange a full 52-card deck into order.","instructions":"Organize cards under foundations. Reserve holding spaces to buffer block movements.","engine":"arcade_sim"},{"id":"speed_match","name":"Speed Card Match","category":"Card & Casual","description":"Confirm rapidly if current cards match identical symbols displayed in the prior round.","instructions":"Tap match key or discard key depending on similarity of active layouts.","engine":"arcade_sim"},{"id":"phase10","name":"Phase Card Sorter","category":"Card & Casual","description":"Complete 10 distinct phases of melds, runs, and identical-number sets.","instructions":"Assemble mandatory groups block-by-block. Advance stages as goals get captured.","engine":"arcade_sim"},{"id":"higher_lower","name":"Higher or Lower","category":"Card & Casual","description":"Accurately predict if oncoming mystery deck values exceed the current active cards.","instructions":"Press Up if next card is higher score, or Down if lower. Continue your combo streak.","engine":"arcade_sim"},{"id":"rps","name":"Rock Paper Scissors","category":"Card & Casual","description":"Challenge the strategic AI system in classic rock-paper-scissors tournaments.","instructions":"Choose Rock, Paper, or Scissors. Overcome the computer's predicted gesture!","engine":"arcade_sim"},{"id":"coin_flipper","name":"Mega Coin Match","category":"Card & Casual","description":"Predict spinning gold coins or collect matching currency rows within tight time constraints.","instructions":"Click Heads or Tails to trigger multipliers, then collect dynamic bouncing coins.","engine":"arcade_sim"},{"id":"spin_wheel","name":"Lucky Wheel Spin","category":"Card & Casual","description":"Launch the giant rainbow spinning wedge wheel to hit cash jackpots and points.","instructions":"Apply rotational spin forces to score multipliers. Stop on high score fields.","engine":"arcade_sim"},{"id":"infinite_runner","name":"Infinite Pixel Run","category":"Runner & Platformer","description":"Sprint endlessly in a pixel plain, jumping over spikes and gathering glowing runic coins.","instructions":"Press Spacebar or click screen to jump. Hold longer to execute high floating jumps.","engine":"arcade_sim"},{"id":"tiny_platformer","name":"Tiny Platformer","category":"Runner & Platformer","description":"Maneuver classic character across floating islands, collecting shiny keys to unlock exit doors.","instructions":"Move with Arrow Keys or WASD. Jump with Space. Enter golden door to clear stages.","engine":"arcade_sim"},{"id":"bounce_ball","name":"Bounce Ball Quest","category":"Runner & Platformer","description":"Guide an elastic red ball through hazards, spikes, and shifting pressure plates.","instructions":"Bounce left and right. Utilize booster spots to reach high horizontal floating regions.","engine":"arcade_sim"},{"id":"spikes_dodger","name":"Spikes Dodger","category":"Runner & Platformer","description":"Dodge rapid arrays of falling spikes or floor hazards using instant directional teleports.","instructions":"Tap Left or Right arrow keys to instantly move between designated lanes. Dodge falling block hazards.","engine":"arcade_sim"},{"id":"gravity_flip","name":"Gravity Flip Racer","category":"Runner & Platformer","description":"Invert standard gravity directions mid-run to sprint along ceilings and avoid gaping chasms.","instructions":"Tap Space or click to invert gravity. Swap floors dynamically to bypass giant brick walls.","engine":"arcade_sim"},{"id":"speed_climber","name":"Speed Climber","category":"Runner & Platformer","description":"Ascend modular brick cliffs before the scorching red hot lava pool swallows the screen.","instructions":"Jump and latch onto ropes/ledges. Accumulate speed gems to activate jump multipliers.","engine":"arcade_sim"},{"id":"ice_climber","name":"Ice Climber Lite","category":"Runner & Platformer","description":"Smash freezing overhead block cellings to clear paths upward to victory flags.","instructions":"Jump to bash blocks from underneath. Climb vertical stages avoiding freezing snow gusts.","engine":"arcade_sim"},{"id":"portal_runner","name":"Portal Warp Run","category":"Runner & Platformer","description":"Create exit portals on floors and walls to teleport across impossible canyon hurdles.","instructions":"Trigger blue/orange portal links to carry inertia across massive jump platforms.","engine":"arcade_sim"},{"id":"sky_jumper","name":"Sky High Jumper","category":"Runner & Platformer","description":"Springboard to outer limits by bounding over jetpacks, meteors, and cloud platforms.","instructions":"Keep jumping upward. Use stars to trigger rocket fuel boosts for rapid orbital escape.","engine":"arcade_sim"},{"id":"subway_surfer_2d","name":"Subway Surfer 2D","category":"Runner & Platformer","description":"Dodge trains, tunnel walls, and blockades in high-action 2D railroad tracks.","instructions":"Switch lanes, jump over barricades, and swipe downwards to roll through tight vents.","engine":"arcade_sim"},{"id":"speed_racing","name":"2D Traffic Dodger","category":"Sports & Racing","description":"Speed down an endless highway, dodging cars while grabbing fuel tanks to stay alive.","instructions":"Drive left and right using keys. Snatch gas barrels. Avoid hitting other racecars.","engine":"arcade_sim"},{"id":"mini_golf","name":"Mini Golf Open","category":"Sports & Racing","description":"Aim, adjust stroke velocity, and sink the golf ball with minimal moves.","instructions":"Drag back from ball to determine launch direction and force. Avoid sand and water traps.","engine":"arcade_sim"},{"id":"penalty_soccer","name":"Penalty Shootout","category":"Sports & Racing","description":"Flick football past defensive walls and diving soccer goalies.","instructions":"Swipe / drag cursor trajectory curve to kick. Perform goalkeeper jumps to block CPU.","engine":"arcade_sim"},{"id":"basketball_shoot","name":"Basketball Shoot","category":"Sports & Racing","description":"Calculate parabolic trajectory curves to swish basketballs sequentially.","instructions":"Adjust angles and initial forces. Make clean bucket streaks to claim star items.","engine":"arcade_sim"},{"id":"table_tennis","name":"Table Tennis Pro","category":"Sports & Racing","description":"Engage in super high velocity ping pong rallies against aggressive CPU players.","instructions":"Steer paddle smoothly. Put dynamic spin effects on balls by moving during contact.","engine":"pong"},{"id":"pool_billiards","name":"Pool Billiards 2D","category":"Sports & Racing","description":"Classic 8-ball layouts. Strike key cue balls to pocket other numbered pool balls.","instructions":"Align guide stick, set hit velocity, and unleash power. Clean up the table.","engine":"arcade_sim"},{"id":"hurdler","name":"Hurdles Sprint","category":"Sports & Racing","description":"Race down Olympic tracks, jumping over high obstacles in rhythm.","instructions":"Tap dash key rapidly to generate running force. Tap jump to leap hurdles.","engine":"arcade_sim"},{"id":"archery_hunt","name":"Archery Master","category":"Sports & Racing","description":"Release sniper-accurate arrows hitting distant targets in heavy shifting crosswinds.","instructions":"Hold release strings. Adjust for red wind indicators. Shoot bullseyes.","engine":"arcade_sim"},{"id":"air_hockey","name":"Air Hockey Star","category":"Sports & Racing","description":"Hit frozen visual hockey pucks across friction-free glowing rink tables.","instructions":"Drag target puck controller. Bounce off glow barriers to surprise CPU defensive grids.","engine":"pong"},{"id":"ski_slalom","name":"Ski Slalom Racer","category":"Sports & Racing","description":"Ski down vertical snowy mountain slopes, passing between critical blue/red guide flags.","instructions":"Lean left and right. Dodge pine trees, rock cliffs, and ice pockets.","engine":"arcade_sim"},{"id":"word_search","name":"Word Search Blitz","category":"Logic & Trivia","description":"Spot specified terms buried across chaotic grids of scrambled letters.","instructions":"Connect letters up/down/left/right/diagonally. Highlight all secret list targets.","engine":"arcade_sim"},{"id":"brain_trivia","name":"Brain Trivia Quest","category":"Logic & Trivia","description":"Prove your expertise across general culture, scientific, and pop trivia.","instructions":"Select the single accurate choice under rapid countdown timers. Earn perfect score streaks.","engine":"arcade_sim"},{"id":"speed_typist","name":"Speed Typist Race","category":"Logic & Trivia","description":"Type dropping words to fuel your vehicle or blow up falling bombs.","instructions":"Type correct words fast. Confirm spelling keys before they hit ground ranges.","engine":"arcade_sim"},{"id":"word_scramble","name":"Word Scramble","category":"Logic & Trivia","description":"Unscramble mixed heap of letters to reconstruct actual dictionary English words.","instructions":"Rearrange alphabetical keys inside slots. Click Hint for key context clues.","engine":"arcade_sim"},{"id":"math_flash","name":"Math Flashcards","category":"Logic & Trivia","description":"Solve multiplication, division, addition, and subtraction problems instantly.","instructions":"Rapid calculations. Pick accurate answers to accumulate combo multipliers.","engine":"arcade_sim"},{"id":"flag_quiz","name":"Country Flag Quiz","category":"Logic & Trivia","description":"Identify global nations based on their official multi-pattern flag banners.","instructions":"Examine flag graphics and associate correct capital locations or country names.","engine":"arcade_sim"},{"id":"riddle_solver","name":"Riddle Solver","category":"Logic & Trivia","description":"Examine mysterious poetic statements to unlock intellectual logic solutions.","instructions":"Read riddles and type single words to pass doors and gain status.","engine":"arcade_sim"},{"id":"crossword_lite","name":"Crossword Lite","category":"Logic & Trivia","description":"Solve crossword definitions matching intersection blocks.","instructions":"Tap slots and type answers corresponding to horizontal or vertical clues.","engine":"arcade_sim"},{"id":"logo_quiz","name":"Logo Brand Quiz","category":"Logic & Trivia","description":"Determine famous global tech, fashion, and motor brands through partially obscured graphical assets.","instructions":"Choose corresponding brand titles before timeout limits get hit.","engine":"arcade_sim"},{"id":"anagram_solver","name":"Anagram Solver","category":"Logic & Trivia","description":"Find all hidden sub-words containing the primary master word letters.","instructions":"Generate 3-letter, 4-letter, and 5-letter links using given letter hubs.","engine":"arcade_sim"},{"id":"cookieclicker","name":"Cookie Clicker Hubb","category":"Clicker & Idle","description":"Engage in exponential production cycles. Tap the giant pixel cookie to buy bakeries and upgrade output.","instructions":"Click the big central cookie to accumulate points. Purchase automatic cursor and factory helpers.","engine":"cookieclicker"},{"id":"farm_tycoon","name":"Idle Farm Tycoon","category":"Clicker & Idle","description":"Establish absolute agricultural loops. Sow seeds, harvest carrots, and hire cows.","instructions":"Automate harvests. Buy tractors to cultivate soil sections without clicking.","engine":"cookieclicker"},{"id":"tap_capitalist","name":"Tap Capitalist","category":"Clicker & Idle","description":"Invest seed capital in lemonade stands, car washes, and pizza parlors.","instructions":"Tap businesses to start profit cycles. Save cash to hire automation managers.","engine":"cookieclicker"},{"id":"space_miner","name":"Space Miner Idle","category":"Clicker & Idle","description":"Vaporize distant titanium ores from space rocks, deploying automatic laser drones.","instructions":"Tap rocks to gather minerals. Trade space copper for particle upgrades.","engine":"cookieclicker"},{"id":"clicker_hero","name":"Clicker Hero 2D","category":"Clicker & Idle","description":"Beat pixel dragons and slime monsters via raw clicking DPS speeds.","instructions":"Tap enemies repeatedly. Accumulate loot to hire wizard allies who strike automatically.","engine":"cookieclicker"},{"id":"soda_maker","name":"Soda Maker Clicker","category":"Clicker & Idle","description":"Carbonate carbon flasks to manufacture sweet colas and seltzers.","instructions":"Tap fizz reservoirs. Upgrade bottling machinery parameters to scale delivery streams.","engine":"cookieclicker"},{"id":"gem_clicker","name":"Gem Clicker","category":"Clicker & Idle","description":"Excavate precious diamonds and emeralds out of mystical caves deep below earth.","instructions":"Click the central gem. Buy diamond drills to increase autonomous mining yield.","engine":"cookieclicker"},{"id":"speed_tap_10","name":"Speed Tap Challenge","category":"Clicker & Idle","description":"Record the most clicks on a button under a rigid 10-second timer.","instructions":"Prepare fingers. Click the button as fast as physically possible for 10 seconds.","engine":"whackamole"},{"id":"reaction_tester","name":"Reaction Time Test","category":"Clicker & Idle","description":"Measure your visual reaction down to millisecond accuracy when the screen turns green.","instructions":"Wait for green background. Click instantly. Compare with typical human ranges.","engine":"whackamole"},{"id":"bubble_popper","name":"Bubble Popper Pop","category":"Clicker & Idle","description":"Pop flying bubbles before they escape coordinates or pop hazardous spikes.","instructions":"Pop blue spheres. Do not touch red toxic balloons which slash health pools.","engine":"whackamole"},{"id":"piano_tiles","name":"Piano Tiles Rhythm","category":"Rhythm & Sound","description":"Tap scrolling piano keys descending on four distinct grid lanes in sync with music.","instructions":"Tap keys as they pass target mark. Don't miss nor hit empty regions.","engine":"arcade_sim"},{"id":"snake_portal","name":"Snake II (Portal Warp)","category":"Rhythm & Sound","description":"Snake with rhythm speed shifts and portal warps that realign direction vectors.","instructions":"Eat items. Enter wormholes to warp diagonally. Speed scales in sync with synth beats.","engine":"snake"},{"id":"color_match","name":"Flappy Color Match","category":"Rhythm & Sound","description":"Pass bird matching actual color stripes. Colors change instantly over checkpoints.","instructions":"Flap through color poles. Only enter sections matching your player color.","engine":"arcade_sim"},{"id":"maze_race","name":"Maze Runner Quest","category":"Rhythm & Sound","description":"Race through procedural maze frameworks against active CPU competitors.","instructions":"Navigate maze pathways using keys to find the bottom right egress before CPU players.","engine":"minesweeper"},{"id":"painting_grid","name":"Painting Grid Shift","category":"Rhythm & Sound","description":"Swipe paint rollers to color grid spaces under steps or sound counts.","instructions":"Cover every square step-by-step. Don't backtrack on wet paint sectors.","engine":"minesweeper"},{"id":"circle_beat","name":"Circle Beat Rhythm","category":"Rhythm & Sound","description":"Tap circles exactly when cosmic ring boundaries merge over beat centers.","instructions":"Tap rhythm circles on perfect sync with contracting rings for maximum score multipliers.","engine":"arcade_sim"},{"id":"tangram_drag","name":"Drag & Match Tangram","category":"Rhythm & Sound","description":"Assemble wood polyomino slots to fit outlined design shapes perfectly.","instructions":"Drag flat blocks into the primary dark frame. No overlapping blocks allowed.","engine":"memory"},{"id":"sound_simon","name":"Sound Simon Says","category":"Rhythm & Sound","description":"Listen to musical pitches matching glowing keys, replaying notes.","instructions":"Match pitches correctly. Sequences grow to double-digit combinations.","engine":"arcade_sim"},{"id":"quick_draw","name":"Quick Draw Fire","category":"Rhythm & Sound","description":"Western standoff duel. Fire instantly when the buzzer sounds on screen.","instructions":"Keep eyes peeled. Click \"FIRE\" as soon as you see the flashing signal!","engine":"whackamole"},{"id":"mines_sweeper_ii","name":"Minesweeper Speedrun","category":"Rhythm & Sound","description":"Rapid 1-minute sweep challenge under high-speed arcade synth tracks in real time.","instructions":"Sweep standard configurations fast. High score based on sweep rates.","engine":"minesweeper"}];
+
+      let activeGameId = null;
+      let activeInterval = null;
+      let activeEventCleanups = [];
+
+      function addCleanup(cb) {
+        activeEventCleanups.push(cb);
+      }
+
+      const ENGINES = {
+        snake: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  const sz = 20, tc = canvas.width / sz;
+  let sn = [{x: 10, y: 10}], ap = {x: 5, y: 5}, dx = 1, dy = 0, sc = 0;
+  function spawn() {
+    ap.x = Math.floor(Math.random() * tc); ap.y = Math.floor(Math.random() * tc);
+    if (sn.some(c => c.x === ap.x && c.y === ap.y)) spawn();
+  }
+  const tm = setInterval(() => {
+    const hd = {x: sn[0].x+dx, y: sn[0].y+dy};
+    if (hd.x<0 || hd.x>=tc || hd.y<0 || hd.y>=tc || sn.some(c => c.x===hd.x && c.y===hd.y)) {
+      onGameOver(sc, "Snake body collision!"); return;
+    }
+    sn.unshift(hd);
+    if (hd.x===ap.x && hd.y===ap.y) { sc += 10; onScoreUpdate(sc); playSynthBeep(520, 0.08); spawn(); }
+    else sn.pop();
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#10b981'; sn.forEach(c => ctx.fillRect(c.x*sz, c.y*sz, sz-1, sz-1));
+    ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(ap.x*sz+sz/2, ap.y*sz+sz/2, sz/2-2, 0, Math.PI*2); ctx.fill();
+  }, 130);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => {
+    if ((e.key==='ArrowLeft'||e.key==='a') && dx===0) { dx=-1; dy=0; }
+    if ((e.key==='ArrowRight'||e.key==='d') && dx===0) { dx=1; dy=0; }
+    if ((e.key==='ArrowUp'||e.key==='w') && dy===0) { dx=0; dy=-1; }
+    if ((e.key==='ArrowDown'||e.key==='s') && dy===0) { dx=0; dy=1; }
+  });
+},
+        pong: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, py = 150, cy = 150, pdW = 10, pdH = 60, bl = { x: 200, y: 200, dx: 4, dy: 2, r: 6 };
+  function reset() { bl.x = 200; bl.y = 200; bl.dx = Math.random()>0.5?4:-4; bl.dy = (Math.random()*5)-2.5; }
+  const tm = setInterval(() => {
+    bl.x += bl.dx; bl.y += bl.dy;
+    if (bl.y<bl.r || bl.y>canvas.height-bl.r) { bl.dy *= -1; playSynthBeep(440, 0.05); }
+    if (cy+pdH/2<bl.y-10) cy += 3.3; else if (cy+pdH/2>bl.y+10) cy -= 3.3;
+    cy = Math.max(0, Math.min(canvas.height-pdH, cy));
+    if (bl.x-bl.r<=pdW) {
+      if (bl.y>=py && bl.y<=py+pdH) { bl.dx *= -1.05; bl.x = pdW+bl.r; sc += 10; onScoreUpdate(sc); playSynthBeep(580, 0.08); }
+      else { onGameOver(sc, "Missed perimeter!"); return; }
+    }
+    if (bl.x+bl.r>=canvas.width-pdW) {
+      if (bl.y>=cy && bl.y<=cy+pdH) { bl.dx *= -1; bl.x = canvas.width-pdW-bl.r; playSynthBeep(490, 0.08); }
+      else { sc += 25; onScoreUpdate(sc); playSynthBeep(980, 0.08); reset(); }
+    }
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#3b82f6'; ctx.fillRect(0,py,pdW,pdH);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(canvas.width-pdW,cy,pdW,pdH);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(bl.x,bl.y,bl.r,0,Math.PI*2); ctx.fill();
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect(); py = Math.max(0, Math.min(canvas.height-pdH, e.clientY-r.top-pdH/2));
+  });
+  reset();
+},
+        tictactoe: function(grid, onGameOver, onScoreUpdate) {
+  let bd = Array(9).fill(''), act = true;
+  grid.innerHTML = ''; grid.className = 'grid grid-cols-3 gap-2 p-3 bg-slate-900 border border-slate-800 rounded-xl max-w-xs mx-auto';
+  function win() {
+    const ws = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for (let p of ws) { if (bd[p[0]] && bd[p[0]]===bd[p[1]] && bd[p[0]]===bd[p[2]]) return bd[p[0]]; }
+    return bd.includes('') ? null : 'Draw';
+  }
+  function ai() {
+    if (!act) return;
+    const em = bd.map((c,i) => c===''?i:null).filter(v => v!==null);
+    if (!em.length) return; bd[em[Math.floor(Math.random()*em.length)]] = 'O'; render();
+    const s = win(); if (s) { act = false; onGameOver(s==='X'?100:0, s==='X'?"Won!":"Lost"); }
+  }
+  function render() {
+    grid.innerHTML = '';
+    bd.forEach((c,i) => {
+      const b = document.createElement('button');
+      b.className = 'w-full aspect-square text-3xl font-bold bg-slate-950 border border-slate-800 rounded text-white cursor-pointer';
+      b.innerText = c; if(c==='X') b.style.color='#38bdf8'; if(c==='O') b.style.color='#f43f5e';
+      b.addEventListener('click', () => {
+        if (bd[i]!=='' || !act) return; bd[i]='X'; render();
+        const s = win(); if (s) { act = false; onGameOver(s==='X'?100:0, s==='X'?"Won!":"Lost"); return; }
+        act = false; setTimeout(() => { act=true; ai(); }, 350);
+      });
+      grid.appendChild(b);
+    });
+  }
+  render();
+},
+        memory: function(grid, onGameOver, onScoreUpdate) {
+  const sym = ['⭐', '💎', '🔑', '🍎', '🍄', '🎈', '🪐', '⚓'];
+  let cd = [...sym, ...sym].sort(() => Math.random() - 0.5), op = [], mat = 0, tr = 0;
+  grid.innerHTML = ''; grid.className = 'grid grid-cols-4 gap-2 max-w-sm mx-auto p-3';
+  cd.forEach((val, i) => {
+    const b = document.createElement('button');
+    b.className = 'w-full aspect-square bg-slate-800 border border-slate-700 rounded text-slate-500 cursor-pointer';
+    b.addEventListener('click', () => {
+      if (op.length>=2 || op.some(o => o.i===i) || b.innerText!=='') return;
+      b.innerText = val; b.className = 'w-full aspect-square bg-indigo-600 font-bold border border-indigo-400 text-white rounded text-2xl';
+      op.push({ i, b });
+      if (op.length === 2) {
+        tr++; onScoreUpdate(tr);
+        if (cd[op[0].i] === cd[op[1].i]) { op = []; mat++; playSynthBeep(600,0.05); if (mat===sym.length) onGameOver(100, "Matched in "+tr+" turns!"); }
+        else {
+          setTimeout(() => {
+            op[0].b.innerText = ''; op[0].b.className = 'w-full aspect-square bg-slate-800 border border-slate-700 rounded text-slate-500';
+            op[1].b.innerText = ''; op[1].b.className = 'w-full aspect-square bg-slate-800 border border-slate-700 rounded text-slate-500';
+            op = [];
+          }, 900);
+        }
+      }
+    });
+    grid.appendChild(b);
+  });
+},
+        minesweeper: function(grid, onGameOver, onScoreUpdate) {
+  const w = 8, bm = 10; let cells = [], isOver = false;
+  grid.innerHTML = ''; grid.className = 'grid grid-cols-8 gap-0.5 max-w-xs mx-auto p-3 bg-slate-900 border border-slate-800 rounded-xl';
+  const lay = Array(bm).fill('bomb').concat(Array(w*w-bm).fill('empty')).sort(() => Math.random()-0.5);
+  for (let i=0; i<w*w; i++) {
+    const d = document.createElement('div'); d.id = i;
+    d.className = 'w-full aspect-square border border-slate-950 bg-slate-800 hover:bg-slate-705 rounded cursor-pointer flex items-center justify-center text-white text-xs font-bold font-mono select-none';
+    d.dataset.type = lay[i];
+    d.addEventListener('click', () => {
+      if (isOver || d.classList.contains('revealed') || d.classList.contains('flagged')) return;
+      d.classList.add('revealed');
+      if (d.dataset.type==='bomb') {
+        isOver = true; cells.forEach(c => { if(c.dataset.type==='bomb') { c.innerText='💣'; c.style.backgroundColor='#ef4444'; } });
+        onGameOver(0, "Hit a mine!");
+      } else {
+        const count = parseInt(d.dataset.clue);
+        if (count!==0) { d.innerText=count; d.style.backgroundColor='#1e293b'; d.style.color=['','#60a5fa','#34d399','#f43f5e'][count]||'#c084fc'; }
+        else { d.style.backgroundColor='#0f172a'; reveal(parseInt(d.id)); }
+        check();
+      }
+    });
+    d.addEventListener('contextmenu', e => {
+      e.preventDefault(); if (isOver || d.classList.contains('revealed')) return;
+      if (!d.classList.contains('flagged')) { d.classList.add('flagged'); d.innerText='🚩'; d.style.backgroundColor='#fbbf24'; }
+      else { d.classList.remove('flagged'); d.innerText=''; d.style.backgroundColor=''; }
+    });
+    grid.appendChild(d); cells.push(d);
+  }
+  for(let i=0; i<w*w; i++) {
+    let clue = 0; const L = i%w===0, R = i%w===w-1;
+    if (cells[i].dataset.type==='empty') {
+      if (i>0 && !L && cells[i-1].dataset.type==='bomb') clue++;
+      if (i>7 && !R && cells[i+1-w].dataset.type==='bomb') clue++;
+      if (i>8 && cells[i-w].dataset.type==='bomb') clue++;
+      if (i>9 && !L && cells[i-1-w].dataset.type==='bomb') clue++;
+      if (i<63 && !R && cells[i+1].dataset.type==='bomb') clue++;
+      if (i<56 && !L && cells[i-1+w].dataset.type==='bomb') clue++;
+      if (i<55 && !R && cells[i+1+w].dataset.type==='bomb') clue++;
+      if (i<56 && cells[i+w].dataset.type==='bomb') clue++;
+      cells[i].dataset.clue = clue;
+    }
+  }
+  function reveal(id) {
+    const L = id%w===0, R = id%w===w-1;
+    setTimeout(() => {
+      if (id>0 && !L) cells[id-1].click(); if (id>7 && !R) cells[id+1-w].click(); if (id>8) cells[id-w].click(); if (id>9 && !L) cells[id-1-w].click();
+      if (id<63 && !R) cells[id+1].click(); if (id<56 && !L) cells[id-1+w].click(); if (id<55 && !R) cells[id+1+w].click(); if (id<56) cells[id+w].click();
+    }, 15);
+  }
+  function check() {
+    let count = 0; cells.forEach(c => { if(c.classList.contains('revealed') && c.dataset.type==='empty') count++; });
+    if (count === (w*w-bm)) onGameOver(150, "Grid Cleared!");
+  }
+},
+        brickbreaker: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, bl = { x: 200, y: 300, dx: 3.2, dy: -3.2, r: 6 }, pd = { x: 160, w: 80, h: 10 };
+  const rows = 4, cols = 8, bW = 44, bH = 15, bP = 5;
+  let bricks = Array(rows).fill(null).map(() => Array(cols).fill(null).map(() => ({ status: 1 })));
+  const tm = setInterval(() => {
+    bl.x += bl.dx; bl.y += bl.dy;
+    if (bl.x<bl.r || bl.x>canvas.width-bl.r) bl.dx *= -1;
+    if (bl.y<bl.r) bl.dy *= -1;
+    else if (bl.y>canvas.height-bl.r-pd.h) {
+      if (bl.x>pd.x && bl.x<pd.x+pd.w) { bl.dy = -Math.abs(bl.dy); playSynthBeep(330, 0.04); }
+      else { onGameOver(sc, "Missed paddle!"); return; }
+    }
+    for (let r=0; r<rows; r++) {
+      for (let c=0; c<cols; c++) {
+        let b = bricks[r][c];
+        if (b.status === 1) {
+          let bX = c*(bW+bP)+12, bY = r*(bH+bP)+40;
+          if (bl.x>bX && bl.x<bX+bW && bl.y>bY && bl.y<bY+bH) {
+            bl.dy *= -1; b.status = 0; sc += 15; onScoreUpdate(sc); playSynthBeep(440, 0.05);
+            if (bricks.every(row => row.every(br => br.status===0))) onGameOver(sc, "Grid Cleared!");
+          }
+        }
+      }
+    }
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for (let r=0; r<rows; r++) {
+      for (let c=0; c<cols; c++) {
+        if (bricks[r][c].status === 1) {
+          ctx.fillStyle = ['#f43f5e','#f59e0b','#10b981','#38bdf8'][r%4];
+          ctx.fillRect(c*(bW+bP)+12, r*(bH+bP)+40, bW, bH);
+        }
+      }
+    }
+    ctx.fillStyle = '#6366f1'; ctx.fillRect(pd.x, canvas.height-pd.h-5, pd.w, pd.h);
+    ctx.fillStyle = '#fdba74'; ctx.beginPath(); ctx.arc(bl.x, bl.y, bl.r, 0, Math.PI*2); ctx.fill();
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect(); pd.x = Math.max(0, Math.min(canvas.width-pd.w, e.clientX-r.left-pd.w/2));
+  });
+},
+        game2048: function(grid, onGameOver, onScoreUpdate) {
+  let bd = Array(4).fill(null).map(() => Array(4).fill(0)), sc = 0;
+  function spawn() {
+    let em = []; for (let r=0; r<4; r++) { for (let c=0; c<4; c++) { if (bd[r][c]===0) em.push({r,c}); } }
+    if (em.length) { let c = em[Math.floor(Math.random()*em.length)]; bd[c.r][c.c] = Math.random()<0.9?2:4; }
+  }
+  function move(dir) {
+    let orig = JSON.stringify(bd);
+    for (let k=0; k<dir; k++) rotate();
+    for (let r=0; r<4; r++) {
+      let row = bd[r].filter(v => v); row = row.concat(Array(4-row.length).fill(0));
+      for (let i=0; i<3; i++) { if (row[i]!==0 && row[i]===row[i+1]) { row[i]*=2; sc+=row[i]; onScoreUpdate(sc); row[i+1]=0; } }
+      bd[r] = row.filter(v => v).concat(Array(4-row.filter(v=>v).length).fill(0));
+    }
+    for (let k=0; k<(4-dir)%4; k++) rotate();
+    if (orig !== JSON.stringify(bd)) { spawn(); playSynthBeep(400,0.05); render(); check(); }
+  }
+  function rotate() {
+    let temp = Array(4).fill(null).map(() => Array(4).fill(0));
+    for (let r=0; r<4; r++) { for (let c=0; c<4; c++) temp[c][3-r]=bd[r][c]; } bd = temp;
+  }
+  function check() {
+    let can = false;
+    for (let r=0; r<4; r++) {
+      for (let c=0; c<4; c++) {
+        if (bd[r][c]===0) can=true;
+        if (r<3 && bd[r][c]===bd[r+1][c]) can=true;
+        if (c<3 && bd[r][c]===bd[r][c+1]) can=true;
+      }
+    }
+    if (!can) onGameOver(sc, "No valid moves!");
+  }
+  function render() {
+    grid.innerHTML = ''; grid.className = 'grid grid-cols-4 gap-2 p-3 bg-slate-900 border border-slate-800 rounded-xl max-w-xs mx-auto';
+    for(let r=0; r<4; r++){
+      for(let c=0; c<4; c++){
+        let v = bd[r][c], cell = document.createElement('div');
+        cell.className = 'aspect-square rounded flex items-center justify-center font-bold text-xs select-none ';
+        cell.innerText = v?v:'';
+        if (v===2) cell.className += 'bg-slate-800 text-slate-300';
+        else if (v===4) cell.className += 'bg-slate-700 text-slate-200';
+        else if (v===8) cell.className += 'bg-amber-600/50 text-amber-300';
+        else if (v>=16) cell.className += 'bg-indigo-600 text-white shadow';
+        else cell.className += 'bg-slate-950 opacity-30';
+        grid.appendChild(cell);
+      }
+    }
+  }
+  window.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft'||e.key==='a') move(0); if (e.key==='ArrowUp'||e.key==='w') move(1);
+    if (e.key==='ArrowRight'||e.key==='d') move(2); if (e.key==='ArrowDown'||e.key==='s') move(3);
+  });
+  spawn(); spawn(); render();
+},
+        whackamole: function(grid, onGameOver, onScoreUpdate) {
+  let sc = 0, act = -1, tmRemaining = 30;
+  grid.innerHTML = ''; grid.className = 'grid grid-cols-3 gap-3 p-3 bg-slate-900 rounded-xl border border-slate-800 max-w-xs mx-auto';
+  function render() {
+    grid.innerHTML = '';
+    for(let i=0; i<9; i++){
+      const btn = document.createElement('button');
+      btn.className = 'w-full aspect-square rounded-full border border-slate-950 transition-all cursor-pointer flex items-center justify-center';
+      if (i===act) { btn.className += ' bg-rose-600/40 border-rose-400 text-2xl'; btn.innerText='🐹'; }
+      else { btn.className += ' bg-slate-950 text-slate-705'; btn.innerText='🕳️'; }
+      btn.addEventListener('click', () => {
+        if (i===act) { sc += 10; onScoreUpdate(sc); playSynthBeep(600,0.05); act = -1; render(); }
+      });
+      grid.appendChild(btn);
+    }
+  }
+  const cy = setInterval(() => { act = Math.floor(Math.random()*9); render(); }, 850);
+  const clock = setInterval(() => { tmRemaining--; if(tmRemaining<=0) onGameOver(sc, "Time is up!"); }, 1000);
+  addCleanup(() => { clearInterval(cy); clearInterval(clock); });
+  render();
+},
+        wordle: function(grid, onGameOver, onScoreUpdate) {
+  const lib = ['PIXEL', 'REACT', 'RETRO', 'GAMES', 'CRAFT', 'SYNTH', 'BOARD', 'CLONE', 'LASER', 'CHIPS'];
+  const sec = lib[Math.floor(Math.random()*lib.length)];
+  let guesses = [], guess = '', maxMatches = 6;
+  grid.innerHTML = ''; grid.className = 'flex flex-col gap-2 max-w-xs mx-auto text-center';
+  function render() {
+    grid.innerHTML = '';
+    for (let r=0; r<maxMatches; r++) {
+      const row = document.createElement('div'); row.className = 'grid grid-cols-5 gap-1.5';
+      const cur = guesses[r];
+      for (let c=0; c<5; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'aspect-square border rounded flex items-center justify-center font-bold text-sm uppercase select-none ';
+        if (cur) {
+          cell.innerText = cur[c];
+          if (sec[c]===cur[c]) cell.className += 'bg-emerald-600 border-emerald-400 text-white';
+          else if (sec.includes(cur[c])) cell.className += 'bg-amber-600 border-amber-400 text-white';
+          else cell.className += 'bg-slate-800 border-slate-700 text-slate-400';
+        } else if (r === guesses.length) {
+          cell.innerText = guess[c]||'';
+          cell.className += guess[c]?'bg-slate-700 border-indigo-400 text-white':'bg-slate-950 border-slate-800 text-slate-500';
+        } else cell.className += 'bg-slate-950 border-slate-900 opacity-20';
+        row.appendChild(cell);
+      }
+      grid.appendChild(row);
+    }
+  }
+  window.addEventListener('keydown', e => {
+    if (guesses.length>=maxMatches) return;
+    if (e.key === 'Enter') {
+      if (guess.length === 5) {
+        guesses.push(guess);
+        if (guess === sec) onGameOver(100, "Solved! Word was: "+sec);
+        else if (guesses.length >= maxMatches) onGameOver(0, "depleted guesses! Word: "+sec);
+        else playSynthBeep(350,0.08);
+        guess = ''; render();
+      }
+    } else if (e.key === 'Backspace') { guess = guess.slice(0, -1); render(); }
+    else if (/^[a-zA-Z]$/.test(e.key)) { if(guess.length < 5) { guess += e.key.toUpperCase(); render(); } }
+  });
+  render();
+},
+        cookieclicker: function(grid, onGameOver, onScoreUpdate) {
+  let sc = 0, bk = 0, ft = 0;
+  function render() {
+    grid.innerHTML = ''; grid.className = 'flex flex-col gap-3.5 items-center p-4 bg-slate-900 border border-slate-800 rounded-xl max-w-xs mx-auto';
+    const clicker = document.createElement('button');
+    clicker.className = 'w-20 h-20 rounded-full bg-amber-700 hover:bg-amber-600 border-4 border-amber-500 shadow flex items-center justify-center text-4xl active:scale-95 cursor-pointer transition-all';
+    clicker.innerText = '🍪';
+    clicker.addEventListener('click', () => { sc += 1+bk+ft*5; onScoreUpdate(sc); playSynthBeep(600,0.02); });
+    grid.appendChild(clicker);
+    
+    const up1 = document.createElement('button'); let c1 = 15+bk*10;
+    up1.className = 'w-full px-3 py-1.5 rounded border text-xs flex justify-between cursor-pointer '+(sc>=c1?'bg-indigo-650/40 border-indigo-500 text-indigo-205':'bg-slate-950 border-slate-850 text-slate-700 opacity-50');
+    up1.innerHTML = '<span>🌸 Bakers (+1/s)</span><span>🪙 '+c1+'</span>';
+    if(sc>=c1) { up1.addEventListener('click', () => { sc-=c1; bk++; onScoreUpdate(sc); render(); }); }
+    grid.appendChild(up1);
+    
+    const up2 = document.createElement('button'); let c2 = 80+ft*60;
+    up2.className = 'w-full px-3 py-1.5 rounded border text-xs flex justify-between cursor-pointer '+(sc>=c2?'bg-indigo-650/40 border-indigo-500 text-indigo-205':'bg-slate-950 border-slate-850 text-slate-700 opacity-50');
+    up2.innerHTML = '<span>⚡ Factories (+5/s)</span><span>🪙 '+c2+'</span>';
+    if(sc>=c2) { up2.addEventListener('click', () => { sc-=c2; ft++; onScoreUpdate(sc); render(); }); }
+    grid.appendChild(up2);
+  }
+  const tk = setInterval(() => { if (bk>0 || ft>0) { sc += bk+ft*5; onScoreUpdate(sc); render(); } }, 100);
+  const duration = setTimeout(() => { onGameOver(sc, "Cookie sprint completed!"); }, 30000);
+  addCleanup(() => { clearInterval(tk); clearTimeout(duration); });
+  render();
+},
+        tetris: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0; const r = 20, c = 10, bW = canvas.width/c, bH = canvas.height/r;
+  let bd = Array(r).fill(null).map(() => Array(c).fill(0));
+  const shapes = [[[1,1,1,1]], [[1,1,1],[0,1,0]], [[1,1,1],[1,0,0]], [[1,1],[1,1]], [[1,1,0],[0,1,1]]];
+  const colors = ['#38bdf8', '#c084fc', '#f59e0b', '#ef4444', '#10b981'];
+  let cur = null, col = 0, px = 3, py = 0;
+  function spawn() {
+    col = Math.floor(Math.random()*shapes.length); cur = shapes[col]; px = 3; py = 0;
+    if (collide(cur, px, py)) onGameOver(sc, "Grid Overlap!");
+  }
+  function collide(p, cx, cy) {
+    for (let i=0; i<p.length; i++) {
+      for (let j=0; j<p[i].length; j++) {
+        if (p[i][j]) {
+          let nx = cx+j, ny = cy+i;
+          if (nx<0 || nx>=c || ny>=r) return true;
+          if (ny>=0 && bd[ny][nx]) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function draw() {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    for (let i=0; i<r; i++) {
+      for (let j=0; j<c; j++) {
+        if (bd[i][j]) { ctx.fillStyle = colors[bd[i][j]-1]; ctx.fillRect(j*bW, i*bH, bW-1, bH-1); }
+      }
+    }
+    if (cur) {
+      ctx.fillStyle = colors[col];
+      for (let i=0; i<cur.length; i++) {
+        for (let j=0; j<cur[i].length; j++) { if (cur[i][j]) ctx.fillRect((px+j)*bW, (py+i)*bH, bW-1, bH-1); }
+      }
+    }
+  }
+  function step() {
+    py++;
+    if (collide(cur, px, py)) {
+      py--;
+      for (let i=0; i<cur.length; i++) {
+        for (let j=0; j<cur[i].length; j++) { if (cur[i][j]) bd[py+i][px+j] = col+1; }
+      }
+      for (let i=r-1; i>=0; i--) {
+        if (bd[i].every(v => v!==0)) { bd.splice(i,1); bd.unshift(Array(c).fill(0)); sc+=100; onScoreUpdate(sc); playSynthBeep(520,0.1); i++; }
+      }
+      spawn();
+    }
+    draw();
+  }
+  const tm = setInterval(step, 800); addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft'||e.key==='a') { if(!collide(cur, px-1, py)) px--; }
+    if (e.key==='ArrowRight'||e.key==='d') { if(!collide(cur, px+1, py)) px++; }
+    if (e.key==='ArrowDown'||e.key==='s') { if(!collide(cur, px, py+1)) py++; }
+    if (e.key==='ArrowUp'||e.key==='w') {
+      let temp = Array(cur[0].length).fill(null).map(() => Array(cur.length).fill(0));
+      for (let i=0; i<cur.length; i++) { for (let j=0; j<cur[i].length; j++) temp[j][cur.length-1-i]=cur[i][j]; }
+      if (!collide(temp, px, py)) cur = temp;
+    }
+    draw();
+  });
+  spawn(); draw();
+},
+        space_invaders: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, px = 200, lasers = [], enemies = [], wave = 1, delay = 0, dir = 1;
+  function init() {
+    enemies = []; for (let r=0; r<3; r++) { for (let c=0; c<8; c++) enemies.push({ x: 30+c*40, y: 50+r*30, active: true, r: 10 }); }
+  }
+  const tm = setInterval(() => {
+    delay++; ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#10b981'; ctx.fillRect(px-15, canvas.height-20, 30, 10); ctx.fillRect(px-4, canvas.height-26, 8, 6);
+    for (let i=lasers.length-1; i>=0; i--) {
+      let l = lasers[i]; l.y -= 5; ctx.fillStyle = '#38bdf8'; ctx.fillRect(l.x-1, l.y, 2, 8);
+      enemies.forEach(e => {
+        if (e.active && Math.hypot(l.x-e.x, l.y-e.y)<e.r+3) { e.active=false; lasers.splice(i,1); sc+=20; onScoreUpdate(sc); playSynthBeep(600,0.05); }
+      });
+      if (l.y<0) lasers.splice(i,1);
+    }
+    let shift = false;
+    enemies.forEach(e => {
+      if (e.active) {
+        e.x += dir*(0.6+wave*0.25); if (e.x<15 || e.x>canvas.width-15) shift=true;
+        ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI*2); ctx.fill();
+        if (e.y>canvas.height-40) onGameOver(sc, "Defenses Breached!");
+      }
+    });
+    if (shift) { dir *= -1; enemies.forEach(e => { if(e.active) e.y+=10; }); }
+    if (enemies.every(e => !e.active)) { wave++; init(); sc+=200; onScoreUpdate(sc); }
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => {
+    if (e.key===' ' && delay>18) { lasers.push({ x: px, y: canvas.height-28 }); delay=0; playSynthBeep(400,0.02); }
+    if (e.key==='ArrowLeft'||e.key==='a') px = Math.max(15, px-12);
+    if (e.key==='ArrowRight'||e.key==='d') px = Math.min(canvas.width-15, px+12);
+  });
+  init();
+},
+        flappy: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, py = 200, vy = 0, fr = 0; const g = 0.24, pipes = [];
+  const tm = setInterval(() => {
+    fr++; vy += g; py += vy;
+    if (fr%100===0) {
+      let gap = 110, top = 50+Math.random()*(canvas.height-gap-100);
+      pipes.push({ x: canvas.width, top, bot: top+gap, w: 45, passed: false });
+    }
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(70, py, 11, 0, Math.PI*2); ctx.fill();
+    if (py<0 || py>canvas.height) { onGameOver(sc, "Out of bounds!"); return; }
+    for (let i=pipes.length-1; i>=0; i--) {
+      let p = pipes[i]; p.x -= 2.2;
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(p.x, 0, p.w, p.top); ctx.fillRect(p.x, p.bot, p.w, canvas.height-p.bot);
+      if (70+11>p.x && 70-11<p.x+p.w) {
+        if (py-11<p.top || py+11>p.bot) { onGameOver(sc, "Crashed!"); return; }
+      }
+      if (!p.passed && p.x<70) { p.passed=true; sc+=10; onScoreUpdate(sc); playSynthBeep(580,0.05); }
+      if (p.x<-60) pipes.splice(i,1);
+    }
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => { if (e.key===' '||e.key==='ArrowUp'||e.key==='w') { vy=-5.4; playSynthBeep(330,0.02); } });
+},
+        simonsays: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let seq = [], pl = [], sc = 0, act = false, fl = -1;
+  const pads = [
+    { id: 0, x: 50, y: 50, w: 140, h: 140, base: '#064e3b', flash: '#22c55e', freq: 261 },
+    { id: 1, x: 210, y: 50, w: 140, h: 140, base: '#7f1d1d', flash: '#ef4444', freq: 293 },
+    { id: 2, x: 50, y: 210, w: 140, h: 140, base: '#78350f', flash: '#eab308', freq: 329 },
+    { id: 3, x: 210, y: 210, w: 140, h: 140, base: '#1e3a8a', flash: '#3b82f6', freq: 349 }
+  ];
+  function draw() {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    pads.forEach(p => { ctx.fillStyle = p.id===fl ? p.flash : p.base; ctx.fillRect(p.x,p.y,p.w,p.h); });
+  }
+  function flash(id) { fl = id; draw(); playSynthBeep(pads[id].freq, 0.25); setTimeout(() => { fl=-1; draw(); }, 250); }
+  function loopSeq() {
+    act = true; pl = []; let i = 0;
+    const tm = setInterval(() => {
+      if (i>=seq.length) { clearInterval(tm); act=false; draw(); return; }
+      flash(seq[i]); i++;
+    }, 600);
+    addCleanup(() => clearInterval(tm));
+  }
+  function next() { seq.push(Math.floor(Math.random()*4)); setTimeout(loopSeq, 800); }
+  canvas.addEventListener('click', e => {
+    if (act) return; const r = canvas.getBoundingClientRect();
+    const cx = e.clientX-r.left, cy = e.clientY-r.top;
+    pads.forEach(p => {
+      if (cx>p.x && cx<p.x+p.w && cy>p.y && cy<p.y+p.h) {
+        flash(p.id); pl.push(p.id); const last = pl.length-1;
+        if (pl[last]!==seq[last]) { onGameOver(sc, "Sequence failed!"); return; }
+        if (pl.length===seq.length) { sc+=100; onScoreUpdate(sc); next(); }
+      }
+    });
+  });
+  next();
+},
+        hangman: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  const ws = ['ARCADE', 'CONSOLE', 'RETRO', 'MONITOR', 'JOYSTICK', 'CIRCUIT', 'GLITCH'];
+  const wd = ws[Math.floor(Math.random()*ws.length)], guesses = []; let lv = 6, sc = 0;
+  function draw() {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.lineWidth = 4; ctx.strokeStyle = '#64748b'; ctx.beginPath();
+    ctx.moveTo(100,300); ctx.lineTo(250,300); ctx.moveTo(150,300); ctx.lineTo(150,50); ctx.lineTo(220,50); ctx.lineTo(220,80); ctx.stroke();
+    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+    if (lv<=5) { ctx.beginPath(); ctx.arc(220,100,18,0,Math.PI*2); ctx.stroke(); }
+    if (lv<=4) { ctx.beginPath(); ctx.moveTo(220,118); ctx.lineTo(220,190); ctx.stroke(); }
+    if (lv<=3) { ctx.beginPath(); ctx.moveTo(220,135); ctx.lineTo(190,155); ctx.stroke(); }
+    if (lv<=2) { ctx.beginPath(); ctx.moveTo(220,135); ctx.lineTo(250,155); ctx.stroke(); }
+    if (lv<=1) { ctx.beginPath(); ctx.moveTo(220,190); ctx.lineTo(190,235); ctx.stroke(); }
+    if (lv===0) { ctx.beginPath(); ctx.moveTo(220,190); ctx.lineTo(250,235); ctx.stroke(); }
+    ctx.fillStyle = '#ffffff'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
+    ctx.fillText(wd.split('').map(c=>guesses.includes(c)?c:'_').join(' '), 200, 355);
+  }
+  window.addEventListener('keydown', e => {
+    if (lv<=0) return; const k = e.key.toUpperCase();
+    if (/^[A-Z]$/.test(k) && !guesses.includes(k)) {
+      guesses.push(k);
+      if (!wd.includes(k)) { lv--; playSynthBeep(200,0.1); if (lv===0) onGameOver(0, "Word was "+wd); }
+      else { playSynthBeep(480,0.05); if (wd.split('').every(c=>guesses.includes(c))) onGameOver(100, "Solved! "+wd); }
+      draw();
+    }
+  });
+  draw();
+},
+        doodle_jump: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, px = 200, py = 350, vy = -8, g = 0.22, plat = [];
+  for(let i=0; i<6; i++) plat.push({ x: Math.random()*(canvas.width-45), y: canvas.height-i*70-20, w: 45, h: 8 });
+  plat[0].x = px-20; const keys = {};
+  const tm = setInterval(() => {
+    vy += g; py += vy; ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    if (vy>0) {
+      plat.forEach(p => {
+        if (px+6>p.x && px-6<p.x+p.w && py+6>=p.y && py-6<=p.y+p.h) { vy = -7.6; playSynthBeep(450,0.02); }
+      });
+    }
+    if (py<180) {
+      let diff = 180-py; py = 180;
+      plat.forEach(p => { p.y += diff; if (p.y>canvas.height) { p.y=-10; p.x=Math.random()*(canvas.width-45); sc += 20; onScoreUpdate(sc); } });
+    }
+    if (keys['ArrowLeft']||keys['a']) px = Math.max(7, px-4.5);
+    if (keys['ArrowRight']||keys['d']) px = Math.min(canvas.width-7, px+4.5);
+    ctx.fillStyle = '#10b981'; plat.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+    ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(px,py,7,0,Math.PI*2); ctx.fill();
+    if (py>canvas.height+14) onGameOver(sc, "Fell down!");
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => keys[e.key]=true); window.addEventListener('keyup', e => keys[e.key]=false);
+},
+        pacman: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, px = 200, py = 200, dx = 0, dy = 0, gh = { x: 40, y: 40, sp: 1.45 }, dots = [];
+  for (let x=40; x<canvas.width; x+=50) { for (let y=40; y<canvas.height; y+=50) dots.push({ x, y, active: true }); }
+  const tm = setInterval(() => {
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    px = Math.max(12, Math.min(canvas.width-12, px+dx)); py = Math.max(12, Math.min(canvas.height-12, py+dy));
+    if (gh.x<px) gh.x+=gh.sp; else if(gh.x>px) gh.x-=gh.sp;
+    if (gh.y<py) gh.y+=gh.sp; else if(gh.y>py) gh.y-=gh.sp;
+    ctx.fillStyle = '#f59e0b';
+    dots.forEach(d => {
+      if (d.active) {
+        ctx.beginPath(); ctx.arc(d.x, d.y, 3, 0, Math.PI*2); ctx.fill();
+        if (Math.hypot(px-d.x, py-d.y)<12) { d.active=false; sc+=10; onScoreUpdate(sc); playSynthBeep(650,0.02); }
+      }
+    });
+    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(px,py,11,0.2*Math.PI,1.8*Math.PI); ctx.lineTo(px,py); ctx.fill();
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(gh.x,gh.y,11,0,Math.PI,true); ctx.lineTo(gh.x+11,gh.y+11); ctx.lineTo(gh.x-11,gh.y+11); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(gh.x-5, gh.y-3, 3, 3); ctx.fillRect(gh.x+2, gh.y-3, 3, 3);
+    if (Math.hypot(px-gh.x, py-gh.y)<18) onGameOver(sc, "Caught by ghost!");
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft'||e.key==='a') { dx=-3.5; dy=0; } if (e.key==='ArrowRight'||e.key==='d') { dx=3.5; dy=0; }
+    if (e.key==='ArrowUp'||e.key==='w') { dy=-3.5; dx=0; } if (e.key==='ArrowDown'||e.key==='s') { dy=3.5; dx=0; }
+  });
+},
+        fruit_ninja: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, fruits = [], fr = 0;
+  function spawn() {
+    let bomb = Math.random()<0.24;
+    fruits.push({ x: 50+Math.random()*(canvas.width-100), y: canvas.height+10, vx: (Math.random()-0.5)*3.5, vy: -7.5-Math.random()*3, r: 15, g: 0.16, sl: false, b: bomb });
+  }
+  const tm = setInterval(() => {
+    fr++; if (fr%50===0) spawn();
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    fruits.forEach(f => {
+      f.x += f.vx; f.y += f.vy; f.vy += f.g;
+      if (f.b) {
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillText('💣', f.x-5, f.y+3);
+      } else {
+        ctx.fillStyle = f.sl ? '#a3e635' : '#e11d48'; ctx.beginPath();
+        if (f.sl) { ctx.arc(f.x-6, f.y, f.r-2, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(f.x+6, f.y, f.r-2,0, Math.PI*2); ctx.fill(); }
+        else { ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill(); }
+      }
+    });
+    fruits = fruits.filter(f => f.y<canvas.height+25);
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  canvas.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect(); const mx = e.clientX-r.left, my = e.clientY-r.top;
+    fruits.forEach(f => {
+      if (Math.hypot(mx-f.x, my-f.y)<f.r+10) {
+        if (f.b) onGameOver(sc, "Exploded bomb!");
+        else if (!f.sl) { f.sl=true; f.vy=2.5; sc+=15; onScoreUpdate(sc); playSynthBeep(550,0.04); }
+      }
+    });
+  });
+},
+        speed_racing: function(canvas, ctx, onGameOver, onScoreUpdate) {
+  let sc = 0, px = 200, enemies = [], fr = 0;
+  const tm = setInterval(() => {
+    fr++; if (fr%45===0) enemies.push({ x: 80+Math.floor(Math.random()*3)*110, y: -50, sp: 4.5+Math.random()*2 });
+    ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 4; ctx.setLineDash([15,15]);
+    ctx.beginPath(); ctx.moveTo(135,0); ctx.lineTo(135, canvas.height); ctx.moveTo(245,0); ctx.lineTo(245, canvas.height); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#3b82f6'; ctx.fillRect(px-15, canvas.height-70, 30, 50); ctx.fillStyle = '#ffffff'; ctx.fillRect(px-11, canvas.height-60, 22, 10);
+    for (let i=enemies.length-1; i>=0; i--) {
+      let e = enemies[i]; e.y += e.sp; ctx.fillStyle = '#f43f5e'; ctx.fillRect(e.x-15, e.y-25, 30, 50);
+      if (Math.abs(px-e.x)<28 && Math.abs(canvas.height-45-e.y)<45) { onGameOver(sc, "Crash!"); return; }
+      if (e.y>canvas.height+40) { enemies.splice(i,1); sc+=50; onScoreUpdate(sc); playSynthBeep(450,0.01); }
+    }
+  }, 1000/60);
+  addCleanup(() => clearInterval(tm));
+  window.addEventListener('keydown', e => {
+    if (e.key==='ArrowLeft'||e.key==='a') px = Math.max(90, px-110); if (e.key==='ArrowRight'||e.key==='d') px = Math.min(310, px+110);
+  });
+},
+        arcade_sim: function(target, ctxOrOver, onGameOver, onScoreUpdate, game) {
+  const cat = game ? game.category : ''; const nm = game ? game.name.toLowerCase() : ''; const tags = game ? (game.tags || []) : [];
+  const isGrid = (cat==='Board & Strategy' || cat==='Card & Casual' || cat==='Logic & Trivia');
+  if (isGrid) {
+    const grid = target, scU = onScoreUpdate, over = ctxOrOver;
+    if (cat==='Board & Strategy') {
+      let bd = Array(6).fill(null).map(() => Array(6).fill(0)), sc = 0;
+      function rbd() {
+        grid.className = 'grid grid-cols-6 gap-1 bg-slate-950 p-2 border border-slate-800 rounded max-w-[280px] mx-auto'; grid.innerHTML = '';
+        for(let r=0; r<6; r++){
+          for(let c=0; c<6; c++){
+            const b = document.createElement('button'); b.className = 'w-full aspect-square rounded-full border border-slate-900 transition-all cursor-pointer ';
+            if(bd[r][c]===1) b.className += 'bg-indigo-600 border-indigo-400'; else if(bd[r][c]===2) b.className += 'bg-red-600 border-red-400'; else b.className += 'bg-slate-900 border-slate-800';
+            b.addEventListener('click', () => {
+              if (bd[r][c]===0) { bd[r][c]=1; sc+=50; scU(sc); playSynthBeep(400,0.05); let pl=false; for(let ax=0; ax<6; ax++){for(let ay=0; ay<6; ay++){if(!pl&&bd[ax][ay]===0){bd[ax][ay]=2; pl=true;}}} rbd(); }
+            });
+            grid.appendChild(b);
+          }
+        }
+      }
+      rbd();
+    } else if (cat==='Card & Casual') {
+      let sc = 0, lv = 3, val = Math.floor(Math.random()*10)+1;
+      function rcd() {
+        grid.className = 'flex flex-col gap-3.5 items-center text-center p-3 font-mono';
+        grid.innerHTML = '<div><p class="text-xs text-slate-500 block mb-1">Lives: ' + '❤️'.repeat(lv) + '</p><p class="text-xl font-bold text-indigo-400">VALUE: ' + val + '</p></div>';
+        const buttons = document.createElement('div'); buttons.className = 'flex gap-3 mt-2';
+        const b1 = document.createElement('button'); b1.className='px-3 py-1 bg-indigo-600 hover:bg-indigo-500 rounded text-xs text-white uppercase font-bold cursor-pointer'; b1.innerText='HIGHER ↑';
+        b1.addEventListener('click', () => guess(true));
+        const b2 = document.createElement('button'); b2.className='px-3 py-1 bg-rose-600 hover:bg-rose-500 rounded text-xs text-white uppercase font-bold cursor-pointer'; b2.innerText='LOWER ↓';
+        b2.addEventListener('click', () => guess(false));
+        buttons.appendChild(b1); buttons.appendChild(b2); grid.appendChild(buttons);
+      }
+      function guess(hi) {
+        let nV = Math.floor(Math.random()*10)+1; let won = hi ? (nV>=val) : (nV<=val);
+        if(won) { sc+=100; scU(sc); playSynthBeep(650,0.04); } else { lv--; playSynthBeep(220,0.08); if(lv<=0) { over(sc, "Game Over!"); return; } }
+        val = nV; rcd();
+      }
+      rcd();
+    } else {
+      let sc = 0, st = 0;
+      const qz = [{ q: 'PacMan main enemy color?', op: ['Red', 'Pikachu'], a: 0 }, { q: 'Pong release company?', op: ['Atari', 'Nintendo'], a: 0 }];
+      function rtr() {
+        grid.className = 'flex flex-col gap-3 font-mono p-4'; grid.innerHTML = '';
+        const item = qz[st%qz.length]; const title = document.createElement('div'); title.className='text-xs text-slate-300 font-bold mb-1 leading-snug'; title.innerText = item.q; grid.appendChild(title);
+        item.op.forEach((o,i) => {
+          const b = document.createElement('button'); b.className = 'w-full px-4 py-2 bg-slate-805 hover:bg-slate-800 text-left text-xs font-bold border border-slate-800 rounded cursor-pointer'; b.innerText = o;
+          b.addEventListener('click', () => {
+            if(i===item.a) { sc+=120; scU(sc); playSynthBeep(600,0.05); } else playSynthBeep(200,0.1);
+            st++; if(st>=2) over(sc, "Quiz finished!"); else rtr();
+          });
+          grid.appendChild(b);
+        });
+      }
+      rtr();
+    }
+  } else {
+    const canvas = target, ctx = ctxOrOver, scU = onScoreUpdate, over = onGameOver;
+    let sc = 0, fr = 0;
+    if (cat === 'Runner & Platformer' || tags.includes('jump') || tags.includes('climb')) {
+      let px = 30, py = 260, vy = 0, gd = true, sX = 200, sY = 80;
+      const led = [{ y: 270, xS: 0, xE: 340 }, { y: 190, xS: 60, xE: 400 }, { y: 110, xS: 0, xE: 300 }];
+      const tm = setInterval(() => {
+        fr++; sc++; scU(sc); ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height);
+        vy += 0.25; py += vy; gd = false;
+        led.forEach(l => { if (px>l.xS && px<l.xE && py+6>=l.y && py-6<=l.y+4 && vy>0) { py=l.y-6; vy=0; gd=true; } });
+        if (py>canvas.height-10) { over(sc, "Fell down!"); return; }
+        ctx.lineWidth = 3; ctx.strokeStyle = '#6366f1'; led.forEach(l => { ctx.beginPath(); ctx.moveTo(l.xS, l.y); ctx.lineTo(l.xE, l.y); ctx.stroke(); });
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(sX, sY, 6, 0, Math.PI*2); ctx.fill();
+        if (Math.hypot(px-sX, py-sY)<15) { sc+=200; scU(sc); playSynthBeep(600,0.05); sX = Math.random()*(canvas.width-40)+20; sY = Math.random()*200+40; }
+        ctx.fillStyle = '#ec4899'; ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fill();
+      }, 1000/60);
+      addCleanup(() => clearInterval(tm));
+      window.addEventListener('keydown', e => {
+        if (e.key===' ' && gd) { vy = -5.5; playSynthBeep(450,0.02); }
+        if (e.key==='ArrowLeft'||e.key==='a') px = Math.max(10, px-12); if (e.key==='ArrowRight'||e.key==='d') px = Math.min(canvas.width-10, px+12);
+      });
+    } else if (nm.includes('frogger') || nm.includes('road') || tags.includes('crossing') || tags.includes('traffic')) {
+      let fx = 200, fy = 350;
+      let vehicles = [{ x: 20, y: 260, sp: 2, w: 32 }, { x: 180, y: 180, sp: -2.5, w: 34 }, { x: 50, y: 100, sp: 3, w: 30 }];
+      const tm = setInterval(() => {
+        ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height); fr++; sc++; scU(sc);
+        ctx.fillStyle = '#ef4444';
+        vehicles.forEach(v => {
+          v.x += v.sp; if (v.sp>0 && v.x>canvas.width) v.x = -v.w; else if (v.sp<0 && v.x<-v.w) v.x = canvas.width;
+          ctx.fillRect(v.x, v.y, v.w, 20);
+          if (fx>v.x && fx<v.x+v.w && fy>v.y && fy<v.y+20) over(sc, "Traffic impact!");
+        });
+        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(fx,fy,8,0,Math.PI*2); ctx.fill();
+        if (fy<40) { sc+=300; scU(sc); playSynthBeep(650, 0.05); fy = 350; }
+      }, 1000/60);
+      addCleanup(() => clearInterval(tm));
+      window.addEventListener('keydown', e => {
+        if(e.key==='ArrowUp'||e.key==='w') fy=Math.max(10,fy-35); if(e.key==='ArrowDown'||e.key==='s') fy=Math.min(370,fy+35);
+        if(e.key==='ArrowLeft'||e.key==='a') fx=Math.max(10,fx-35); if(e.key==='ArrowRight'||e.key==='d') fx=Math.min(390,fx+35);
+      });
+    } else {
+      let px = 200, obs = [];
+      const tm = setInterval(() => {
+        ctx.fillStyle = '#020617'; ctx.fillRect(0,0,canvas.width,canvas.height); fr++; sc++; scU(sc);
+        if (fr%30===0) obs.push({ x: Math.random()*canvas.width, y: -20, sp: Math.random()*3+2, r: Math.random()*8+8 });
+        ctx.fillStyle = '#38bdf8';
+        for (let i=obs.length-1; i>=0; i--) {
+          let o = obs[i]; o.y += o.sp; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI*2); ctx.fill();
+          if (Math.hypot(px-o.x, canvas.height-30-o.y)<o.r+10) { over(sc, "Asteroid hit!"); return; }
+          if (o.y>canvas.height+20) obs.splice(i,1);
+        }
+        ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.moveTo(px, canvas.height-40); ctx.lineTo(px-15, canvas.height-15); ctx.lineTo(px+15, canvas.height-15); ctx.closePath(); ctx.fill();
+      }, 1000/60);
+      addCleanup(() => clearInterval(tm));
+      canvas.addEventListener('mousemove', e => { const r = canvas.getBoundingClientRect(); px = Math.max(15, Math.min(canvas.width-15, e.clientX-r.left)); });
+    }
+  }
+}
+      };
+
+      function runCleanups() {
+        activeEventCleanups.forEach(cb => {
+          try { cb(); } catch(e) {}
+        });
+        activeEventCleanups = [];
+      }
+
+      function onScoreUpdate(score) {
+        document.getElementById('scoreVal').innerText = score;
+      }
+
+      function onGameOver(score, msg = '') {
+        runCleanups();
+        document.getElementById('overScreen').style.display = 'flex';
+        document.getElementById('finalScoreVal').innerText = score + (msg ? ' (' + msg + ')' : '');
+        chimeDeath();
+      }
+
+      function launchGame(gameId) {
+        runCleanups();
+        activeGameId = gameId;
+        const game = GAMES_DATA.find(g => g.id === gameId);
+        if (!game) return;
+
+        chimeLaunch();
+
+        document.getElementById('sideGameCategory').innerText = game.category;
+        document.getElementById('sideGameTitle').innerText = game.name;
+        document.getElementById('sideGameDesc').innerText = game.description;
+        document.getElementById('sideGameInstructions').innerText = game.instructions;
+        document.getElementById('scoreVal').innerText = '0';
+        document.getElementById('overScreen').style.display = 'none';
+
+        const rPlat = document.getElementById('renderPlat');
+        const isHTMLGrid = ['tictactoe', 'memory', 'minesweeper', 'game2048', 'wordle', 'cookieclicker'].includes(game.engine) ||
+                           ['Board & Strategy', 'Card & Casual', 'Logic & Trivia'].includes(game.category);
+
+        if (isHTMLGrid) {
+          rPlat.innerHTML = '<div id="gridBoard" class="w-full h-full p-2 flex flex-col justify-center overflow-auto"></div>';
+          const grid = document.getElementById('gridBoard');
+          const useEngine = ENGINES[game.engine] || ENGINES['arcade_sim'];
+          useEngine(grid, onGameOver, onScoreUpdate, game);
+        } else {
+          rPlat.innerHTML = '<canvas id="gameCanvas" width="400" height="400" class="w-full h-full block bg-slate-950 rounded-xl"></canvas>';
+          const canvas = document.getElementById('gameCanvas');
+          const ctx = canvas.getContext('2d');
+          const engineKey = ENGINES[game.id] ? game.id : (ENGINES[game.engine] ? game.engine : 'arcade_sim');
+          const useEngine = ENGINES[engineKey];
+          useEngine(canvas, ctx, onGameOver, onScoreUpdate, game);
+        }
+      }
+
+      function renderList(list) {
+        const listContainer = document.getElementById('gamesStackContainer');
+        listContainer.innerHTML = '';
+        list.forEach(g => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left p-3 rounded-lg border border-slate-900 bg-slate-950/40 hover:bg-indigo-950/20 hover:border-indigo-500/20 transition-all focus:outline-none focus:border-indigo-500/40 cursor-pointer';
+          btn.innerHTML = `
+            <div class="flex justify-between items-start gap-2">
+              <span class="text-xs font-black uppercase text-slate-200 tracking-wide leading-none">${g.name}</span>
+              <span class="text-[8px] bg-slate-900 text-slate-400 border border-slate-850 px-1.5 py-0.5 rounded leading-none font-mono uppercase">${g.engine}</span>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1.5 truncate leading-tight">${g.description}</p>
+          `;
+          btn.addEventListener('click', () => {
+            launchGame(g.id);
+          });
+          listContainer.appendChild(btn);
+        });
+      }
+
+      renderList(GAMES_DATA);
+
+      document.getElementById('cabinetSearch').addEventListener('input', e => {
+        const query = e.target.value.toLowerCase().trim();
+        const filtered = GAMES_DATA.filter(g => g.name.toLowerCase().includes(query) || g.description.toLowerCase().includes(query));
+        renderList(filtered);
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        if (activeGameId) launchGame(activeGameId);
+      });
+    })();
+  </script>
+</body>
+</html>
